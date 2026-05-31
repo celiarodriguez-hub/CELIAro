@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lo que queda — Una revista sobre el tiempo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --white: #ffffff;
+            --black: #000000;
+            --mid: #4a4a4a;
+            --light-mid: #888;
+            --border: rgba(0,0,0,0.08);
+            --blue: #0071e3;
+            --error: #ff3b30;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--white);
+            color: var(--black);
+            font-family: 'Manrope', sans-serif;
+            font-weight: 400;
+            overflow-x: hidden;
+            cursor: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* CURSOR */
+        .cursor { position: fixed; width: 8px; height: 8px; background: var(--black); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .3s, height .3s; }
+        .cursor-ring { position: fixed; width: 30px; height: 30px; border: 1px solid rgba(0,0,0,.2); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all .4s; }
+
+        /* COOKIE BANNER */
+        .cookie-banner { position: fixed; bottom: 0; left: 0; right: 0; z-index: 9990; background: rgba(255,255,255,.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border); padding: 1.25rem 3rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; transform: translateY(100%); transition: transform .5s ease; }
+        .cookie-banner.show { transform: translateY(0); }
+        .cookie-text { font-size: 12px; line-height: 1.6; max-width: 600px; color: var(--mid); }
+        .cookie-text a { color: var(--blue); text-decoration: none; }
+        .cookie-btns { display: flex; gap: .75rem; flex-shrink: 0; }
+        .cookie-btn { padding: .55rem 1.2rem; font-size: 12px; font-weight: 500; border-radius: 980px; cursor: none; border: none; transition: all .2s; }
+        .cookie-btn.accept { background: var(--blue); color: #fff; }
+        .cookie-btn.reject { background: #e8e8ed; color: var(--black); }
+
+        /* NAV */
+        nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2.5rem; height: 50px; background: rgba(255,255,255,.9); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+        .nav-logo { font-size: 14px; font-weight: 700; text-decoration: none; color: var(--black); letter-spacing: -.01em; }
+        .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+        .nav-links a { font-size: 13px; font-weight: 500; color: var(--black); text-decoration: none; transition: color .2s; }
+        .nav-links a:hover { color: var(--light-mid); }
+
+        /* HERO */
+        .hero {
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding-top: 50px;
+            overflow: hidden;
+        }
+        .hero-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem 3rem 4rem 2.5rem;
+            gap: 1.25rem;
+        }
+        .hero-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(42px, 5.5vw, 80px);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -.03em;
+            color: var(--black);
+        }
+        .hero-subtitle {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--mid);
+        }
+        .hero-desc {
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--mid);
+            line-height: 1.7;
+            max-width: 380px;
+        }
+        .hero-cta {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--blue);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            margin-top: .5rem;
+            transition: gap .2s;
+        }
+        .hero-cta:hover { gap: .7rem; }
+        .hero-right {
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+        }
+        .hero-image {
+            width: 100%;
+            height: 80%;
+            max-height: 520px;
+            background: var(--black);
+            display: block;
+            object-fit: cover;
+            background-image: url("captitulo_1_nace.jpg");
+            background-size: cover;
+            background-position: center;
+            border-radius: 4px;
+        }
+
+        /* MANIFIESTO */
+        .manifesto {
+            padding: 8rem 2.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .manifesto-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--light-mid);
+            margin-bottom: 2.5rem;
+        }
+        .manifesto-author { display: none; }
+        .manifesto-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(24px, 3vw, 44px);
+            font-weight: 500;
+            font-style: normal;
+            line-height: 1.15;
+            color: var(--black);
+            letter-spacing: -.01em;
+            max-width: 800px;
+            text-align: center;
+            align-self: center;
+            width: 100%;
+        }
+        .manifesto-text em {
+            font-style: normal;
+            color: var(--light-mid);
+        }
+
+        /* CAPÍTULOS */
+        .chapters { border-top: 1px solid var(--border); }
+        .chapter-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 55vh;
+            border-bottom: 1px solid var(--border);
+            align-items: stretch;
+        }
+        .chapter-info {
+            padding: 4rem 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1.25rem;
+            background: var(--white);
+            order: 1;
+        }
+        .chapter-visual {
+            min-height: 400px;
+            order: 2;
+            background-size: cover;
+            background-position: center;
+        }
+        .chapter-visual.grey { background-color: #999; }
+        .chapter-visual.black { background-color: var(--black); }
+        .chapter-num {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .05em;
+            color: var(--black);
+            text-transform: uppercase;
+        }
+        .chapter-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(40px, 5vw, 72px);
+            font-weight: 500;
+            font-style: normal;
+            line-height: 1;
+            color: var(--black);
+        }
+        .chapter-desc {
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--mid);
+            line-height: 1.8;
+            max-width: 320px;
+        }
+        .chapter-phrase {
+            font-size: 14px;
+            font-weight: 400;
+            font-style: italic;
+            color: var(--light-mid);
+        }
+
+        /* RELOJ */
+        .reloj { background: var(--black); color: var(--white); padding: 7rem 2.5rem; }
+        .reloj-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.4); margin-bottom: 1.5rem; }
+        .reloj-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+        .reloj-title { font-size: clamp(28px, 3.5vw, 48px); font-weight: 600; line-height: 1.2; margin-bottom: 1.5rem; }
+        .reloj-desc { font-size: 15px; font-weight: 400; color: rgba(255,255,255,.55); line-height: 1.8; max-width: 340px; margin-bottom: 2rem; }
+        .upload-zone { border: 1px solid rgba(255,255,255,.15); padding: 3rem; text-align: center; cursor: none; transition: border-color .3s; position: relative; border-radius: 16px; }
+        .upload-zone:hover { border-color: rgba(255,255,255,.35); }
+        .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: none; border-radius: 16px; }
+        .upload-icon { width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 16px; color: rgba(255,255,255,.35); }
+        .upload-text { font-size: 13px; font-weight: 400; color: rgba(255,255,255,.4); }
+        .upload-preview { max-width: 100%; max-height: 280px; object-fit: contain; margin: 1rem auto; display: none; border-radius: 8px; }
+        .analyze-btn { width: 100%; margin-top: 1.5rem; padding: .9rem 2rem; background: var(--white); color: var(--black); border: none; font-size: 13px; font-weight: 600; border-radius: 980px; cursor: none; transition: background .2s; display: none; }
+        .analyze-btn:hover { background: #e8e8ed; }
+        .reloj-result { display: none; padding-top: 2rem; }
+        .result-chapter { font-size: clamp(36px, 4.5vw, 64px); font-weight: 700; margin-bottom: 1rem; }
+        .result-chapter.nace { color: #64b5f6; }
+        .result-chapter.olvidado { color: rgba(255,255,255,.5); }
+        .result-chapter.rastro { color: #ffb74d; }
+        .result-text { font-size: 15px; font-weight: 400; line-height: 1.8; color: rgba(255,255,255,.6); margin-bottom: 1.5rem; }
+        .result-reset { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.4); cursor: none; background: none; border: none; transition: color .2s; }
+        .result-reset:hover { color: var(--white); }
+        .reloj-loading { display: none; text-align: center; padding: 3rem 0; }
+        .loading-text { font-size: 15px; font-weight: 400; color: rgba(255,255,255,.4); animation: pulse 1.5s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+        .reloj-right-placeholder { font-family: 'Cormorant Garamond', serif; font-size: clamp(24px, 3vw, 40px); font-weight: 500; color: rgba(255,255,255,.15); line-height: 1.5; }
+
+        /* GALERÍA */
+        .gallery { background: var(--white); padding: 6rem 2.5rem; border-top: 1px solid var(--border); }
+        .gallery-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--black); margin-bottom: 1rem; }
+        .gallery-title { font-size: clamp(28px, 3.5vw, 48px); font-weight: 600; line-height: 1.15; margin-bottom: 3rem; color: var(--black); letter-spacing: -.02em; }
+        .gallery-filters { display: flex; gap: .5rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+        .filter-btn { padding: .45rem 1.1rem; font-size: 13px; font-weight: 500; border: 1px solid var(--border); background: var(--white); color: var(--mid); border-radius: 980px; cursor: none; transition: all .2s; }
+        .filter-btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+        .filter-btn:hover:not(.active) { border-color: var(--black); color: var(--black); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+        .gallery-item { position: relative; aspect-ratio: 1; overflow: hidden; cursor: none; border-radius: 10px; background: var(--black); }
+        .gallery-img-bg { width: 100%; height: 100%; transition: transform .5s ease; display: flex; align-items: center; justify-content: center; }
+        .gallery-item:hover .gallery-img-bg { transform: scale(1.04); }
+        .gallery-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0); transition: background .3s; display: flex; align-items: flex-end; padding: 1rem; border-radius: 10px; }
+        .gallery-item:hover .gallery-overlay { background: rgba(0,0,0,.55); }
+        .gallery-info { opacity: 0; transform: translateY(6px); transition: all .3s; }
+        .gallery-item:hover .gallery-info { opacity: 1; transform: translateY(0); }
+        .gallery-name { font-size: 13px; font-weight: 600; color: var(--white); }
+        .gallery-tag { font-size: 11px; font-weight: 400; color: rgba(255,255,255,.6); margin-top: .2rem; }
+        .fav-btn { position: absolute; top: .6rem; right: .6rem; width: 30px; height: 30px; background: rgba(255,255,255,.9); border: none; border-radius: 50%; cursor: none; font-size: 12px; transition: all .2s; display: flex; align-items: center; justify-content: center; opacity: 0; }
+        .gallery-item:hover .fav-btn { opacity: 1; }
+        .fav-btn.active { opacity: 1; background: var(--black); color: var(--white); }
+
+        /* COMPRA */
+        .compra { background: var(--white); padding: 7rem 2.5rem; border-top: 1px solid var(--border); }
+        .compra-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--black); margin-bottom: 1.5rem; }
+        .compra-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+        .compra-title { font-size: clamp(36px, 4.5vw, 64px); font-weight: 700; line-height: 1.05; margin-bottom: 1.5rem; letter-spacing: -.03em; }
+        .compra-desc { font-size: 15px; font-weight: 400; color: var(--mid); line-height: 1.8; max-width: 340px; margin-bottom: 2rem; }
+        .spec-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+        .spec-table tr { border-bottom: 1px solid var(--border); }
+        .spec-table td { font-size: 13px; font-weight: 400; padding: .75rem 0; color: var(--mid); }
+        .spec-table td:last-child { text-align: right; color: var(--black); font-weight: 600; }
+        .compra-count { font-size: 13px; font-weight: 500; color: var(--light-mid); }
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--black); margin-bottom: .4rem; letter-spacing: .01em; }
+        .form-input { width: 100%; background: #f2f2f7; border: none; padding: .8rem 1rem; font-size: 14px; font-weight: 400; color: var(--black); outline: none; transition: box-shadow .2s; border-radius: 8px; font-family: 'Manrope', sans-serif; }
+        .form-input:focus { box-shadow: 0 0 0 3px rgba(0,113,227,.2); }
+        .form-input::placeholder { color: rgba(0,0,0,.3); }
+        .form-input.error { box-shadow: 0 0 0 2px var(--error); }
+        .error-msg { font-size: 11px; font-weight: 500; color: var(--error); margin-top: .3rem; display: none; }
+        .form-privacy { font-size: 11px; font-weight: 400; color: var(--light-mid); line-height: 1.6; margin: .75rem 0 1rem; }
+        .form-privacy a { color: var(--black); font-weight: 500; }
+        .form-submit { width: 100%; padding: .9rem 2rem; background: var(--blue); color: var(--white); border: none; font-size: 15px; font-weight: 600; border-radius: 980px; cursor: none; transition: background .2s; font-family: 'Manrope', sans-serif; }
+        .form-submit:hover { background: #0077ed; }
+
+        /* PÁGINA RESUMEN COMPRA */
+        .purchase-page {
+            display: none;
+            min-height: 100vh;
+            background: var(--white);
+            padding: 8rem 2.5rem 6rem;
+            align-items: center;
+            justify-content: center;
+        }
+        .purchase-page.show { display: flex; }
+        .purchase-inner { max-width: 580px; width: 100%; }
+        .purchase-check {
+            width: 56px; height: 56px; background: #34c759; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: var(--white); margin-bottom: 2rem;
+        }
+        .purchase-title { font-size: clamp(32px, 4vw, 52px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; margin-bottom: .75rem; }
+        .purchase-subtitle { font-size: 16px; font-weight: 400; color: var(--mid); margin-bottom: 3rem; line-height: 1.6; }
+        .purchase-card { background: #f2f2f7; border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem; }
+        .purchase-card-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,.06); }
+        .purchase-card-header p { font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--light-mid); }
+        .purchase-card-row { display: flex; justify-content: space-between; padding: .9rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,.06); }
+        .purchase-card-row:last-child { border-bottom: none; }
+        .purchase-card-row span:first-child { font-size: 14px; font-weight: 400; color: var(--mid); }
+        .purchase-card-row span:last-child { font-size: 14px; font-weight: 600; color: var(--black); }
+        .purchase-note { font-size: 14px; font-weight: 400; color: var(--mid); line-height: 1.7; padding: 1.25rem 1.5rem; background: #f2f2f7; border-radius: 12px; }
+        .purchase-note strong { color: var(--black); font-weight: 600; }
+        .purchase-back { display: inline-flex; align-items: center; gap: .4rem; font-size: 14px; font-weight: 500; color: var(--blue); text-decoration: none; margin-top: 2rem; cursor: none; background: none; border: none; transition: gap .2s; }
+        .purchase-back:hover { gap: .7rem; }
+
+        /* FOOTER */
+        footer { background: var(--black); color: var(--white); padding: 4rem 2.5rem 2rem; }
+        .footer-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+        .footer-col-title { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 1.25rem; letter-spacing: .01em; }
+        .footer-col p { font-size: 13px; font-weight: 400; color: rgba(255,255,255,.45); line-height: 2; }
+        .footer-col a { font-size: 13px; font-weight: 400; color: rgba(255,255,255,.45); text-decoration: none; display: block; line-height: 2.2; transition: color .2s; }
+        .footer-col a:hover { color: var(--white); }
+        .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,.1); }
+        .footer-bottom span { font-size: 12px; font-weight: 400; color: rgba(255,255,255,.3); }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); backdrop-filter: blur(8px); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 2rem; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: var(--white); max-width: 660px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 3rem; position: relative; border-radius: 18px; }
+        .modal-close { position: absolute; top: 1.25rem; right: 1.25rem; background: #f2f2f7; border: none; font-size: 12px; font-weight: 600; cursor: none; color: var(--mid); padding: .4rem 1rem; border-radius: 980px; transition: background .2s; font-family: 'Manrope', sans-serif; }
+        .modal-close:hover { background: #e5e5ea; }
+        .modal h2 { font-size: 24px; font-weight: 700; margin-bottom: 2rem; letter-spacing: -.02em; }
+        .modal h3 { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--black); margin: 2rem 0 .5rem; }
+        .modal p { font-size: 13px; font-weight: 400; line-height: 1.8; color: var(--mid); margin-bottom: 1rem; }
+
+        /* NOTIF */
+        .notif { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(0,0,0,.85); backdrop-filter: blur(10px); color: var(--white); padding: .7rem 1.5rem; font-size: 13px; font-weight: 500; border-radius: 980px; z-index: 1000; transition: transform .5s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; }
+        .notif.show { transform: translateX(-50%) translateY(0); }
+
+        /* ALIGNMENT FIX - all two column sections start at same height */
+        .reloj-inner > div,
+        .compra-inner > div {
+            padding-top: 0;
+            margin-top: 0;
+        }
+
+        .reloj-title + .reloj-desc + .upload-zone {
+            margin-top: 0;
+        }
+
+        /* FADE */
+        .fade-up { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s ease; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="notif" id="notif"></div>
+
+<!-- COOKIE BANNER -->
+<div class="cookie-banner" id="cookieBanner">
+    <p class="cookie-text">Esta web usa cookies para el funcionamiento del formulario de compra y tus favoritos. No usamos cookies de terceros. <a href="#" onclick="openModal('privacidad')">Política de privacidad</a> · <a href="#" onclick="openModal('cookies')">Política de cookies</a></p>
+    <div class="cookie-btns">
+        <button class="cookie-btn reject" onclick="rejectCookies()">Solo necesarias</button>
+        <button class="cookie-btn accept" onclick="acceptCookies()">Aceptar</button>
+    </div>
+</div>
+
+<!-- NAV -->
+<nav>
+    <a href="#" class="nav-logo">Lo que queda</a>
+    <ul class="nav-links">
+        <li><a href="#capitulos">Capítulos</a></li>
+        <li><a href="#reloj">El reloj</a></li>
+        <li><a href="#galeria">Galería</a></li>
+        <li><a href="#comprar">Comprar</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-left fade-up">
+        <h1 class="hero-title">Lo que queda</h1>
+        <p class="hero-subtitle">Una revista sobre el tiempo</p>
+        <p class="hero-desc">La comida es el reloj más honesto que existe. No puedes pausar un plátano ni negociar con el moho.</p>
+        <a href="#comprar" class="hero-cta">Comprar un ejemplar →</a>
+    </div>
+    <div class="hero-right">
+        <div class="hero-image"></div>
+    </div>
+</section>
+
+<!-- MANIFIESTO -->
+<section class="manifesto fade-up">
+    <p class="manifesto-label">Manifiesto</p>
+    <p class="manifesto-text">
+        No hay forma de detener lo que ya ha empezado a irse.
+        <em>Esta revista no intenta hacerlo.</em>
+        Solo intenta mirar de frente aquello que se va, sin apartar los ojos.
+        <em>Porque en lo que se acaba hay algo que merece ser visto.</em>
+    </p>
+</section>
+
+<!-- CAPÍTULOS -->
+<div id="capitulos" class="chapters">
+
+    <div class="chapter-block fade-up">
+        <div class="chapter-info">
+            <p class="chapter-num">Capítulo 01</p>
+            <h2 class="chapter-name">Nace</h2>
+            <p class="chapter-desc">Los alimentos en su momento de máxima plenitud. Todo está exactamente donde debe estar.</p>
+            <p class="chapter-phrase">Solo quienes conocen el final pueden ver esto como lo que es.</p>
+        </div>
+        <div class="chapter-visual grey" style="background-image:url('captitulo_1_nace.jpg');"></div>
+    </div>
+
+    <div class="chapter-block fade-up">
+        <div class="chapter-info">
+            <p class="chapter-num">Capítulo 02</p>
+            <h2 class="chapter-name">Olvidado</h2>
+            <p class="chapter-desc">Nadie volvió a mirarlo. La transformación ya es irreversible y sin remedio.</p>
+            <p class="chapter-phrase">Las cosas no mienten cuando se deshacen. Dicen exactamente lo que son.</p>
+        </div>
+        <div class="chapter-visual black" style="background-image:url('captitulo_2_olvidado.jpg');"></div>
+    </div>
+
+    <div class="chapter-block fade-up">
+        <div class="chapter-info">
+            <p class="chapter-num">Capítulo 03</p>
+            <h2 class="chapter-name">Rastro</h2>
+            <p class="chapter-desc">El ciclo no termina en la decadencia. Lo que llega cuando el producto ya no está.</p>
+            <p class="chapter-phrase">Lo que se fue dejó un contorno. Una ausencia con bordes. Eso también es quedarse.</p>
+        </div>
+        <div class="chapter-visual grey" style="background-image:url('capitulo_3_rastro.jpg');"></div>
+    </div>
+
+</div>
+
+<!-- RELOJ -->
+<section class="reloj" id="reloj">
+    <p class="reloj-label">El reloj del tiempo</p>
+    <div class="reloj-inner">
+        <div class="fade-up">
+            <h2 class="reloj-title">¿En qué capítulo está tu alimento?</h2>
+            <p class="reloj-desc">Sube una fotografía de cualquier alimento y la inteligencia artificial analizará en qué momento de su ciclo se encuentra.</p>
+        </div>
+        <div class="fade-up">
+            <div class="upload-zone" id="uploadZone">
+                <input type="file" id="fileInput" accept="image/*" onchange="handleFileUpload(event)">
+                <div class="upload-icon">○</div>
+                <p class="upload-text">Arrastra una imagen o haz clic para subir</p>
+                <img class="upload-preview" id="uploadPreview" alt="Preview">
+                <button class="analyze-btn" id="analyzeBtn" onclick="analyzeImage()">Analizar imagen</button>
+            </div>
+            <div class="reloj-loading" id="relojLoading"><p class="loading-text">Analizando...</p></div>
+            <div class="reloj-result" id="relojResult">
+                <p style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:1rem;">Resultado</p>
+                <p class="result-chapter" id="resultChapter"></p>
+                <p class="result-text" id="resultText"></p>
+                <button class="result-reset" onclick="resetReloj()">← Analizar otra imagen</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- GALERÍA -->
+<section class="gallery" id="galeria">
+    <p class="gallery-label">Galería</p>
+    <h2 class="gallery-title">Las imágenes<br>de la revista</h2>
+    <div class="gallery-filters fade-up">
+        <button class="filter-btn active" onclick="filterGallery('all', this)">Todas</button>
+        <button class="filter-btn" onclick="filterGallery('nace', this)">Nace</button>
+        <button class="filter-btn" onclick="filterGallery('olvidado', this)">Olvidado</button>
+        <button class="filter-btn" onclick="filterGallery('rastro', this)">Rastro</button>
+        <button class="filter-btn" onclick="filterGallery('favoritos', this)">Mis favoritos</button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+<!-- COMPRAR -->
+<section class="compra" id="comprar">
+    <p class="compra-label">Comprar un ejemplar</p>
+    <div class="compra-inner">
+        <div class="fade-up">
+            <h2 class="compra-title">Compra<br>tu ejemplar</h2>
+            <p class="compra-desc">Edición única y coleccionable. Un número limitado de ejemplares disponibles antes del lanzamiento.</p>
+            <table class="spec-table">
+                <tr><td>Formato</td><td>26,5 × 20,4 cm vertical</td></tr>
+                <tr><td>Páginas</td><td>Edición única</td></tr>
+                <tr><td>Fotografía</td><td>Dirección artística propia</td></tr>
+                <tr><td>Disponibilidad</td><td>Preventa abierta</td></tr>
+            </table>
+            <p class="compra-count" id="reservaCount">— ejemplares reservados</p>
+        </div>
+        <div class="fade-up">
+            <form id="reservaForm" onsubmit="submitCompra(event)">
+                <div class="form-group">
+                    <label class="form-label">Nombre completo *</label>
+                    <input class="form-input" type="text" id="nombre" placeholder="Tu nombre" autocomplete="off">
+                    <p class="error-msg" id="nombreErr">Por favor introduce tu nombre</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Correo electrónico *</label>
+                    <input class="form-input" type="email" id="email" placeholder="tu@correo.com" autocomplete="off">
+                    <p class="error-msg" id="emailErr">Por favor introduce un correo válido</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ciudad</label>
+                    <input class="form-input" type="text" id="ciudad" placeholder="Tu ciudad" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">¿Por qué quieres este ejemplar?</label>
+                    <input class="form-input" type="text" id="motivo" placeholder="Opcional" autocomplete="off">
+                </div>
+                <p class="form-privacy">Al enviar aceptas nuestra <a href="#" onclick="openModal('privacidad')">política de privacidad</a>.</p>
+                <button type="submit" class="form-submit">Comprar ejemplar</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- PÁGINA RESUMEN DE COMPRA -->
+<div class="purchase-page" id="purchasePage">
+    <div class="purchase-inner">
+        <div class="purchase-check">✓</div>
+        <h2 class="purchase-title">Compra<br>registrada</h2>
+        <p class="purchase-subtitle">Aquí tienes el resumen de tu pedido. Te contactaremos en <strong id="summaryEmail"></strong> cuando la revista esté lista.</p>
+        <div class="purchase-card">
+            <div class="purchase-card-header"><p>Resumen del pedido</p></div>
+            <div id="summaryRows"></div>
+        </div>
+        <p class="purchase-note"><strong>Lo que queda</strong> — Edición única y coleccionable. Tu ejemplar ha sido reservado. Recibirás toda la información cuando la revista esté disponible.</p>
+        <button class="purchase-back" onclick="goBack()">← Volver a la web</button>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <p class="footer-col-title">Lo que queda</p>
+            <p>Una revista sobre el tiempo.<br>Edición única y coleccionable.<br>Granada, 2026.</p>
+        </div>
+        <div class="footer-col">
+            <p class="footer-col-title">Navegación</p>
+            <a href="#capitulos">Capítulos</a>
+            <a href="#reloj">El reloj del tiempo</a>
+            <a href="#galeria">Galería</a>
+            <a href="#comprar">Comprar</a>
+        </div>
+        <div class="footer-col">
+            <p class="footer-col-title">Legal</p>
+            <a href="#" onclick="openModal('aviso')">Aviso legal</a>
+            <a href="#" onclick="openModal('privacidad')">Política de privacidad</a>
+            <a href="#" onclick="openModal('cookies')">Política de cookies</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 Celiarodesign. Todos los derechos reservados.</span>
+        <span>PhpStorm · GitHub · Vercel</span>
+    </div>
+</footer>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modalAviso">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('aviso')">Cerrar ×</button>
+        <h2>Aviso legal</h2>
+        <h3>Titular</h3>
+        <p>Celia Rodríguez. Proyecto editorial independiente. Granada, España. Contacto: loquequeda@correo.com</p>
+        <h3>Propiedad intelectual</h3>
+        <p>Todos los contenidos del sitio web están protegidos por la Ley de Propiedad Intelectual española. Queda prohibida su reproducción sin autorización expresa.</p>
+        <h3>Legislación aplicable</h3>
+        <p>Las presentes condiciones se rigen por la legislación española. Juzgados y tribunales de Granada.</p>
+    </div>
+</div>
+<div class="modal-overlay" id="modalPrivacidad">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('privacidad')">Cerrar ×</button>
+        <h2>Política de privacidad</h2>
+        <h3>Responsable</h3>
+        <p>Celia Rodríguez. loquequeda@correo.com</p>
+        <h3>Datos que recogemos</h3>
+        <p>Nombre, correo, ciudad y motivo a través del formulario de compra. Se almacenan localmente en tu navegador y no se transmiten a servidores externos.</p>
+        <h3>Tus derechos</h3>
+        <p>Acceso, rectificación y supresión contactando en loquequeda@correo.com. Conforme al RGPD y LOPDGDD.</p>
+    </div>
+</div>
+<div class="modal-overlay" id="modalCookies">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('cookies')">Cerrar ×</button>
+        <h2>Política de cookies</h2>
+        <h3>Cookies técnicas</h3>
+        <p>Almacenamos tus favoritos y el estado de consentimiento. Necesarias para el funcionamiento del sitio.</p>
+        <h3>Cookies de terceros</h3>
+        <p>Este sitio no usa cookies de terceros, analítica ni publicidad.</p>
+    </div>
+</div>
+
+<script>
+    // CURSOR
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+    (function ar(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(ar); })();
+
+    // SCROLL REVEAL
+    const obs=new IntersectionObserver(e=>e.forEach(el=>{ if(el.isIntersecting) el.target.classList.add('visible'); }),{threshold:.08});
+    document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+
+    // COOKIES
+    function checkCookieBanner(){ if(!localStorage.getItem('cookieConsent')) setTimeout(()=>document.getElementById('cookieBanner').classList.add('show'),1500); }
+    function acceptCookies(){ localStorage.setItem('cookieConsent','accepted'); document.getElementById('cookieBanner').classList.remove('show'); showNotif('Preferencias guardadas'); }
+    function rejectCookies(){ localStorage.setItem('cookieConsent','rejected'); document.getElementById('cookieBanner').classList.remove('show'); }
+    checkCookieBanner();
+
+    // MODALES
+    function openModal(t){ document.getElementById('modal'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('show'); document.body.style.overflow='hidden'; }
+    function closeModal(t){ document.getElementById('modal'+t.charAt(0).toUpperCase()+t.slice(1)).classList.remove('show'); document.body.style.overflow=''; }
+    document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m){ m.classList.remove('show'); document.body.style.overflow=''; } }));
+
+    // NOTIF
+    function showNotif(msg){ const n=document.getElementById('notif'); n.textContent=msg; n.classList.add('show'); setTimeout(()=>n.classList.remove('show'),3000); }
+
+    // GALERÍA
+    const galleryData=[
+        {id:1,name:'Pan horneado',chapter:'nace',img:'pan_horneado.jpg'},
+        {id:2,name:'Pasta fresca',chapter:'nace',img:'pasta_fresca.jpg'},
+        {id:3,name:'Queso de oveja',chapter:'nace',img:'queso_oveja.jpg'},
+        {id:4,name:'Gusanos sobre pan',chapter:'olvidado',img:'gusanos_sobre_pan.jpg'},
+        {id:5,name:'Flor con moho',chapter:'olvidado',img:'flor_con_moho.jpg'},
+        {id:6,name:'Pasta con moho',chapter:'olvidado',img:'pasta_con_moho.jpg'},
+        {id:7,name:'Tostada con moho',chapter:'olvidado',img:'tostada_con_moho.jpg'},
+        {id:8,name:'Moscas sobre tarta',chapter:'olvidado',img:'moscas_sobre_tarta.jpg'},
+        {id:9,name:'Arañas sobre tostada',chapter:'rastro',img:'aranas_sobre_tostada.jpg'},
+    ];
+    function getFavs(){ try{ return JSON.parse(localStorage.getItem('loq_favs'))||[]; } catch{ return []; } }
+    function toggleFav(id){
+        let favs=getFavs();
+        if(favs.includes(id)){ favs=favs.filter(f=>f!==id); showNotif('Eliminado de favoritos'); }
+        else{ favs.push(id); showNotif('Añadido a favoritos'); }
+        localStorage.setItem('loq_favs',JSON.stringify(favs));
+        renderGallery(currentFilter);
+    }
+    let currentFilter='all';
+    function filterGallery(f,btn){
+        currentFilter=f;
+        document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        renderGallery(f);
+    }
+    function renderGallery(filter){
+        const grid=document.getElementById('galleryGrid');
+        const favs=getFavs();
+        let items=galleryData;
+        if(filter==='favoritos') items=galleryData.filter(i=>favs.includes(i.id));
+        else if(filter!=='all') items=galleryData.filter(i=>i.chapter===filter);
+        if(items.length===0){ grid.innerHTML='<p style="grid-column:1/-1;font-size:14px;color:var(--mid);padding:3rem 0;">No hay imágenes en esta selección.</p>'; return; }
+        const labels={nace:'Capítulo I — Nace',olvidado:'Capítulo II — Olvidado',rastro:'Capítulo III — Rastro'};
+        grid.innerHTML=items.slice(0,9).map(item=>{
+            const isFav=favs.includes(item.id);
+            return `<div class="gallery-item"><div class="gallery-img-bg" style="background-image:url('${item.img}');background-size:cover;background-position:center;width:100%;height:100%;"></div><div class="gallery-overlay"><div class="gallery-info"><p class="gallery-name">${item.name}</p><p class="gallery-tag">${labels[item.chapter]}</p></div></div><button class="fav-btn ${isFav?'active':''}" onclick="toggleFav(${item.id})">${isFav?'♥':'♡'}</button></div>`;
+        }).join('');
+    }
+    renderGallery('all');
+
+    // RELOJ
+    let uploadedBase64=null;
+    function handleFileUpload(e){
+        const file=e.target.files[0]; if(!file) return;
+        const reader=new FileReader();
+        reader.onload=ev=>{
+            uploadedBase64=ev.target.result.split(',')[1];
+            const p=document.getElementById('uploadPreview');
+            p.src=ev.target.result; p.style.display='block';
+            document.getElementById('analyzeBtn').style.display='block';
+            document.querySelector('.upload-icon').style.display='none';
+            document.querySelector('.upload-text').style.display='none';
+        };
+        reader.readAsDataURL(file);
+    }
+    async function analyzeImage(){
+        if(!uploadedBase64) return;
+        document.getElementById('uploadZone').style.display='none';
+        document.getElementById('relojDefault').style.display='none';
+        document.getElementById('relojLoading').style.display='block';
+        try{
+            const res=await fetch('https://api.anthropic.com/v1/messages',{
+                method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:uploadedBase64}},{type:'text',text:'Eres el sistema de análisis de "Lo que queda". Analiza esta imagen: NACE (plenitud perfecta), OLVIDADO (deterioro evidente), RASTRO (solo queda la huella). Responde SOLO en JSON: {"capitulo":"NACE/OLVIDADO/RASTRO","frase_poetica":"20-30 palabras","descripcion":"40-60 palabras"}'}]}]})
+            });
+            const data=await res.json();
+            const result=JSON.parse(data.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim());
+            document.getElementById('relojLoading').style.display='none';
+            const el=document.getElementById('relojResult'); el.style.display='block';
+            const ch=document.getElementById('resultChapter');
+            ch.textContent=result.capitulo; ch.className='result-chapter '+result.capitulo.toLowerCase();
+            document.getElementById('resultText').innerHTML=`<em style="font-style:italic;display:block;margin-bottom:.75rem;color:rgba(255,255,255,.65);">"${result.frase_poetica}"</em>${result.descripcion}`;
+        } catch {
+            document.getElementById('relojLoading').style.display='none';
+            document.getElementById('relojResult').style.display='block';
+            document.getElementById('resultChapter').textContent='Error';
+            document.getElementById('resultText').textContent='No se pudo analizar la imagen. Inténtalo de nuevo.';
+        }
+    }
+    function resetReloj(){
+        uploadedBase64=null;
+        document.getElementById('uploadZone').style.display='block';
+        document.getElementById('relojResult').style.display='none';
+        document.getElementById('relojDefault').style.display='block';
+        document.getElementById('uploadPreview').style.display='none';
+        document.getElementById('analyzeBtn').style.display='none';
+        document.querySelector('.upload-icon').style.display='flex';
+        document.querySelector('.upload-text').style.display='block';
+        document.getElementById('fileInput').value='';
+    }
+
+    // COMPRA
+    function getReservas(){ try{ return JSON.parse(localStorage.getItem('loq_reservas'))||[]; } catch{ return []; } }
+    function updateCount(){
+        const n=getReservas().length;
+        document.getElementById('reservaCount').textContent=n>0?`${n} ejemplar${n!==1?'es':''} reservado${n!==1?'s':''}`:'— ejemplares reservados';
+    }
+    updateCount();
+
+    function submitCompra(e){
+        e.preventDefault();
+        const nombre=document.getElementById('nombre').value.trim();
+        const email=document.getElementById('email').value.trim();
+        let valid=true;
+        document.getElementById('nombreErr').style.display='none';
+        document.getElementById('emailErr').style.display='none';
+        document.getElementById('nombre').classList.remove('error');
+        document.getElementById('email').classList.remove('error');
+        if(!nombre){ document.getElementById('nombreErr').style.display='block'; document.getElementById('nombre').classList.add('error'); valid=false; }
+        if(!email||!email.includes('@')){ document.getElementById('emailErr').style.display='block'; document.getElementById('email').classList.add('error'); valid=false; }
+        if(!valid) return;
+        const ciudad=document.getElementById('ciudad').value.trim();
+        const motivo=document.getElementById('motivo').value.trim();
+        const fecha=new Date().toLocaleDateString('es-ES',{year:'numeric',month:'long',day:'numeric'});
+        const reservas=getReservas();
+        reservas.push({nombre,email,ciudad,motivo,fecha:new Date().toISOString()});
+        localStorage.setItem('loq_reservas',JSON.stringify(reservas));
+        updateCount();
+
+        // Ocultar secciones y mostrar página de resumen
+        document.querySelector('.compra').style.display='none';
+        document.querySelector('footer').style.display='none';
+        const page=document.getElementById('purchasePage');
+        page.classList.add('show');
+        document.getElementById('summaryEmail').textContent=email;
+
+        const rows=[
+            ['Nombre',nombre],['Correo',email],
+            ciudad?['Ciudad',ciudad]:null,
+            motivo?['Motivo',motivo]:null,
+            ['Fecha',fecha],['Estado','Reserva confirmada']
+        ].filter(Boolean);
+        document.getElementById('summaryRows').innerHTML=rows.map(([k,v])=>`<div class="purchase-card-row"><span>${k}</span><span>${v}</span></div>`).join('');
+
+        window.scrollTo({top:0,behavior:'smooth'});
+        showNotif('Compra registrada');
+    }
+
+    function goBack(){
+        document.getElementById('purchasePage').classList.remove('show');
+        document.querySelector('.compra').style.display='';
+        document.querySelector('footer').style.display='';
+        window.scrollTo({top:0,behavior:'smooth'});
+    }
+</script>
+</body>
+</html>
